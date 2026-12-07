@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>สำหรับ Namwan 💜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600&family=Playfair+Display:ital,wght@1,500;1,600&family=Sriracha&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and playful, his own words written to her
+   IDEA: her phone's lock screen opens onto a little storybook, turned page by page under a starry night
+   PICTURE: taped polaroids on cream pages; fairy-light garland and twinkling stars behind the book
+   COLOUR and TYPE: night plum sky, cream paper, lavender + pink tape, warm gold lights; Playfair italic titles, Mali text, Sriracha notes
+   LAYOUT: one book centred on the night sky; single page on phones, an open spread on wide screens */
+:root{color-scheme:light;--cream:#fbf4ea;--paper:#fffaf2;--ink:#3b2b52;--soft:#6e5c86;--plum:#4b2c78;--night:#1f1236;--lav:#cdb9f0;--pink:#f5aec8;--rose:#d4528a;--gold:#ffd88a;--hand:'Sriracha','Mali',cursive;--body:'Mali',system-ui,sans-serif;--title:'Playfair Display','Mali',Georgia,serif;--sys:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',system-ui,sans-serif}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.7 var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+img,video{display:block;width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+
+/* ---------- lock screen ---------- */
+#lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;color:#fff;padding:max(env(safe-area-inset-top),26px) 20px max(env(safe-area-inset-bottom),18px);overflow:hidden;isolation:isolate;transition:transform .85s cubic-bezier(.7,0,.2,1)}
+#lock.open{transform:translateY(-105%)}
+#lock[hidden]{display:none}
+.wall{position:absolute;inset:-50px;background:#5b3a8c url(img/p4.jpg) center 30%/cover;filter:blur(24px) saturate(1.15);z-index:-2}
+#lock::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(52,26,88,.66),rgba(88,44,112,.5) 55%,rgba(212,104,156,.52))}
+.padlock{width:20px;height:26px;margin:2px auto 4px}
+.padlock .shk{transition:transform .45s;transform-box:fill-box;transform-origin:right bottom}
+#lock.ok .padlock .shk{transform:translate(4px,-4px) rotate(18deg)}
+.ldate{font:500 17px/1.3 var(--sys);opacity:.92;text-align:center}
+.ltime{font:600 clamp(66px,21vw,92px)/1 var(--sys);letter-spacing:-1px;text-align:center;margin:2px 0 0}
+.notif{display:flex;gap:12px;align-items:center;width:min(100%,360px);margin:20px auto 0;padding:11px 14px;border-radius:20px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-size:14px;line-height:1.45}
+.ni{flex:none;width:38px;height:38px;border-radius:10px;background:var(--paper);display:grid;place-items:center}
+.ni svg{width:22px;fill:var(--rose)}
+.notif b{display:block;font-weight:600}
+.prompt{margin:auto 0 12px;font-size:17px;text-align:center}
+.dots{display:flex;gap:16px;margin-bottom:24px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;transition:background .15s,border-color .15s}
+.dots i.on{background:#fff}
+.dots.bad{animation:shake .45s}
+.dots.good i{background:var(--pink);border-color:var(--pink)}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 26px;justify-content:center}
+.key{width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#fff;transition:background .12s}
+.key:active,.key.hit{background:rgba(255,255,255,.55)}
+.key b{font:400 32px/1 var(--sys)}
+.key small{font:600 10px/1 var(--sys);letter-spacing:2px;margin-top:4px;opacity:.9;min-height:10px}
+.tk{height:76px;border:0;background:none;color:#fff;font-size:15px}
+.hint{min-height:26px;margin:12px 0 0;font-size:15px;text-align:center;color:#ffe3ee}
+@media(max-height:820px){.pad{grid-template-columns:repeat(3,66px);gap:10px 22px}.key,.tk{width:66px;height:66px}.key b{font-size:28px}.ltime{font-size:60px}.notif{margin-top:12px}.dots{margin-bottom:16px}}
+@media(max-height:660px){.pad{grid-template-columns:repeat(3,58px);gap:8px 20px}.key,.tk{width:58px;height:58px}.key b{font-size:25px}.key small{font-size:9px}.ltime{font-size:48px}.notif{margin-top:8px;padding:8px 12px;font-size:13px}.ni{width:32px;height:32px}.prompt{margin-bottom:8px}.dots{margin-bottom:12px}.hint{margin-top:6px}}
+
+/* ---------- night sky + book ---------- */
+#story{position:fixed;inset:0;display:none;background:radial-gradient(120% 80% at 50% 0%,#5a3790 0%,#33195a 45%,var(--night) 100%)}
+#story.show{display:block}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.stage{position:absolute;left:0;right:0;margin-inline:auto;top:calc(env(safe-area-inset-top) + 64px);bottom:calc(env(safe-area-inset-bottom) + 78px);width:min(92vw,1000px);perspective:2400px;isolation:isolate}
+.stage::before,.stage::after{content:"";position:absolute;inset:0;border-radius:6px 16px 16px 6px;background:#eadfcd;transform:translate(5px,5px);z-index:-1}
+.stage::after{background:#d8c7ae;transform:translate(10px,10px);z-index:-2;box-shadow:0 30px 70px -20px rgba(5,0,20,.75)}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,4vw,48px) clamp(18px,4.5vw,60px);background:var(--paper) linear-gradient(90deg,rgba(75,44,120,.14),rgba(75,44,120,0) 26px);border-radius:6px 16px 16px 6px;transform-origin:left center;transition:transform 1s cubic-bezier(.55,.05,.3,1);-webkit-backface-visibility:hidden;backface-visibility:hidden;touch-action:pan-y}
+.page.turned{transform:rotateY(-180deg);pointer-events:none}
+.inner{margin:auto 0;width:100%}
+
+.pol{background:#fff;padding:9px 9px 0;border-radius:3px;margin:0;position:relative;box-shadow:0 1px 2px rgba(60,30,80,.14),0 14px 28px -12px rgba(60,30,80,.4)}
+.pol img,.pol video{aspect-ratio:3/4;object-fit:cover;background:#ece4f4}
+.pol figcaption{font:18px/1.3 var(--hand);color:var(--soft);text-align:center;padding:8px 4px 11px}
+.tape::before{content:"";position:absolute;top:-12px;left:50%;width:92px;height:24px;transform:translateX(-50%) rotate(-3deg);background:var(--t,var(--lav));opacity:.85;z-index:2}
+.pink{--t:var(--pink)}
+
+h1,h2{font-family:var(--title);font-style:italic;font-weight:600;color:var(--plum);text-wrap:balance;letter-spacing:-.2px}
+
+/* cover */
+.cover{text-align:center;box-shadow:inset 0 0 0 12px var(--paper),inset 0 0 0 13.5px var(--lav)}
+.to{font:22px/1.3 var(--hand);color:var(--rose);margin:0}
+.cover h1{font-size:clamp(48px,12vw,84px);line-height:1;margin:6px 0 4px}
+.sub{color:var(--soft);margin:0 0 6px;font-size:15px}
+.fan{position:relative;height:clamp(220px,34dvh,380px);width:min(100%,calc(clamp(220px,34dvh,380px)*1.1));margin:18px auto 6px}
+.fan .pol{position:absolute;width:48%;top:8%}
+.fan .pol:nth-child(1){left:0;transform:rotate(-9deg)}
+.fan .pol:nth-child(2){left:26%;top:0;transform:rotate(2deg);z-index:2}
+.fan .pol:nth-child(3){right:0;transform:rotate(9deg)}
+.fan .pol figcaption{font-size:14px;padding:5px 2px 7px}
+.count{display:inline-block;margin:8px 0 0;padding:5px 18px;border-radius:999px;background:#fff;box-shadow:0 0 0 1.5px var(--lav) inset;font-size:15px}
+.count b{color:var(--rose);font-size:18px}
+.down{font:17px var(--hand);color:var(--soft);margin:12px 0 0}
+
+/* chapter pages */
+.ch .inner{display:flex;flex-direction:column;align-items:center}
+.ch .pol{transform:rotate(var(--r,0deg));margin:8px auto 22px;max-width:100%}
+.ch .pol img{width:auto;max-width:100%;height:clamp(170px,31dvh,560px)}
+.ch .pol video{width:auto;max-width:100%;height:clamp(140px,25dvh,330px);aspect-ratio:4/3}
+.txt{width:100%;max-width:520px}
+.tag{display:inline-block;font:17px/1.5 var(--hand);color:var(--plum);background:var(--t,var(--lav));padding:1px 12px;border-radius:4px;transform:rotate(-1.5deg);margin:0 0 2px}
+.ch h2{font-size:clamp(28px,6.6vw,42px);line-height:1.12;margin:6px 0 10px}
+.ch p{margin:0 0 10px}
+.vbox{position:relative}
+.snd{position:absolute;right:8px;bottom:8px;min-height:38px;padding:5px 13px;border:0;border-radius:999px;background:rgba(59,43,82,.72);color:#fff;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* photo stack on the first-meeting page: tap a photo to bring it forward */
+.gal{width:100%}
+.stackw{container-type:inline-size;width:min(100%,calc(34dvh / .59));margin:4px auto 0}
+.stack{position:relative;height:calc(59cqw + 92px)}
+.ch .stack .pol{position:absolute;left:var(--x);top:var(--y);width:44%;margin:0;transform:rotate(var(--a));transition:transform .45s cubic-bezier(.3,1.45,.5,1),box-shadow .3s;cursor:pointer}
+.ch .stack .pol img{width:100%;height:auto;aspect-ratio:3/4}
+.ch .stack .pol video{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:42% center}
+.stack .snd{font-size:11px;min-height:30px;padding:3px 9px;right:6px;bottom:6px}
+.ch .stack .pol figcaption{font-size:15px;padding:6px 2px 8px}
+.ch .stack .pol.front{transform:rotate(0deg) scale(1.07);box-shadow:0 2px 4px rgba(60,30,80,.16),0 22px 40px -12px rgba(60,30,80,.5)}
+.stack .pol:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.s5{width:min(100%,calc(34dvh / .54))}
+.s5 .stack{height:calc(54cqw + 90px)}
+.ch .s5 .pol{width:40%}
+.tip{font:15px/1.4 var(--hand);color:var(--soft);text-align:center;margin:6px 0 14px}
+
+/* the question */
+.ask{background:var(--plum) linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 26px);color:#fff;text-align:center;box-shadow:inset 0 0 0 12px var(--plum),inset 0 0 0 13.5px rgba(255,216,138,.55)}
+.ask .inner{display:flex;flex-direction:column;align-items:center}
+.ask .pol{transform:rotate(-2deg);margin:8px auto 24px}
+.ask .pol img{width:auto;height:clamp(170px,30dvh,520px);object-position:center 62%}
+.pre{color:var(--lav);max-width:420px;margin:0 auto 8px;font-size:15px}
+.ask h2{color:#fff;font-size:clamp(34px,8.4vw,56px);line-height:1.08;margin:0 0 6px}
+.th{font-size:19px;color:var(--pink);margin:0 0 20px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.yes{background:var(--pink);color:var(--plum);border:0;border-radius:999px;padding:10px 34px;font-size:20px;font-weight:600;min-height:52px;box-shadow:0 10px 26px -8px rgba(245,174,200,.85);transition:transform .2s}
+.yes:hover{transform:scale(1.05)}
+.think{background:none;border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:9px 20px;min-height:52px;font-size:15px}
+.tmsg{color:var(--lav);margin:16px auto 0;max-width:380px;font-size:15px}
+.done{font:24px/1.4 var(--hand);color:var(--pink);margin:0}
+
+@media(min-width:860px) and (min-height:540px){
+  .ch .inner,.ask .inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
+  .ch .pol,.ask .pol{justify-self:center;margin:0}
+  .ch .pol img,.ask .pol img{height:min(58dvh,540px)}
+  .ch .pol video{height:auto;width:min(100%,440px)}
+  .page.ch::after,.page.ask::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:48px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(75,44,120,.09),transparent);pointer-events:none}
+  .page.ask::after{background:linear-gradient(90deg,transparent,rgba(0,0,0,.18),transparent)}
+  .ask .txt{text-align:center}
+  .stackw{width:min(100%,calc(56dvh / .59))}
+  .s5{width:min(100%,calc(56dvh / .54))}
+  .tip{margin-bottom:0}
+}
+@media(max-width:600px){body{font-size:15.5px;line-height:1.65}.ch .pol img{height:clamp(150px,28dvh,320px)}.ch .pol{margin-bottom:18px}}
+
+/* book controls */
+.bnav{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:center;align-items:center;gap:22px}
+.bnav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;transition:opacity .2s,background .2s}
+.bnav button:hover:not(:disabled){background:rgba(255,255,255,.24)}
+.bnav button:disabled{opacity:.28;cursor:default}
+.bnav svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pno{min-width:68px;text-align:center;color:var(--lav);font-size:15px}
+
+/* music player, top right */
+.music{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:5;display:flex;align-items:center;gap:8px;max-width:min(78vw,320px);padding:5px 6px 5px 6px;border-radius:999px;background:rgba(31,18,54,.62);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;overflow:hidden}
+.disc{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,var(--pink) 0 22%,#1b1029 23% 30%,#2a1a40 31% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);position:relative}
+.disc::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.music.playing .disc{animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.song{min-width:0;flex:1;line-height:1.25}
+.song b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song span{display:block;font-size:11.5px;color:var(--lav);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.mbtn:hover{background:rgba(255,255,255,.26)}
+.mbtn svg{width:16px;height:16px;fill:#fff}
+.mbar{position:absolute;left:46px;right:94px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.15)}
+.mbar i{display:block;height:100%;width:0;border-radius:2px;background:var(--pink)}
+
+#yay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(31,18,54,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#yay[hidden]{display:none}
+.card{background:var(--paper);border-radius:26px;padding:34px 26px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px -20px rgba(0,0,0,.55)}
+.card svg{width:54px;fill:var(--rose);margin:0 auto}
+.card h3{font:400 46px/1.1 var(--hand);color:var(--rose);margin:10px 0 8px}
+.card p{margin:0 0 8px}
+.card small{display:block;color:var(--soft);font-size:14px;margin:14px 0 18px}
+.close{border:0;border-radius:999px;background:var(--plum);color:#fff;min-height:46px;padding:8px 26px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:61}
+
+@media(prefers-reduced-motion:reduce){.music.playing .disc{animation:none}#lock{transition:opacity .3s}#lock.open{transform:none;opacity:0}.dots.bad{animation:none}.page{transition:opacity .35s}.page.turned{transform:none;opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- ================= LOCK SCREEN ================= -->
+<section id="lock" aria-label="หน้าล็อก ใส่รหัสเพื่อเปิด">
+  <div class="wall" aria-hidden="true"></div>
+  <svg class="padlock" viewBox="0 0 20 26" aria-hidden="true"><path class="shk" d="M5 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="#fff" stroke-width="2.2"/><rect x="1" y="11" width="18" height="14" rx="3" fill="#fff"/></svg>
+  <div class="ldate" id="ldate"></div>
+  <div class="ltime" id="ltime">--:--</div>
+  <div class="notif" role="status">
+    <div class="ni"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div><b>ข้อความใหม่ 1 ข้อความ</b>ถึง Namwan · มีอะไรอยากให้ดู ใส่รหัสก่อนนะ</div>
+  </div>
+  <p class="prompt" id="prompt">ใส่รหัสผ่าน</p>
+  <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad">
+    <button class="key" data-k="1" aria-label="1"><b>1</b><small></small></button>
+    <button class="key" data-k="2" aria-label="2"><b>2</b><small>ABC</small></button>
+    <button class="key" data-k="3" aria-label="3"><b>3</b><small>DEF</small></button>
+    <button class="key" data-k="4" aria-label="4"><b>4</b><small>GHI</small></button>
+    <button class="key" data-k="5" aria-label="5"><b>5</b><small>JKL</small></button>
+    <button class="key" data-k="6" aria-label="6"><b>6</b><small>MNO</small></button>
+    <button class="key" data-k="7" aria-label="7"><b>7</b><small>PQRS</small></button>
+    <button class="key" data-k="8" aria-label="8"><b>8</b><small>TUV</small></button>
+    <button class="key" data-k="9" aria-label="9"><b>9</b><small>WXYZ</small></button>
+    <button class="tk" id="hintBtn">ใบ้หน่อย</button>
+    <button class="key" data-k="0" aria-label="0"><b>0</b><small></small></button>
+    <button class="tk" data-k="del">ลบ</button>
+  </div>
+  <p class="hint" id="hint" aria-live="polite"></p>
+</section>
+
+<!-- ================= STORYBOOK ================= -->
+<main id="story">
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <div class="music" id="music" aria-label="เพลง">
+    <div class="disc" aria-hidden="true"></div>
+    <div class="song"><b id="mTitle">Shape of My Heart</b><span id="mArtist">Backstreet Boys</span></div>
+    <button class="mbtn" id="mPlay" aria-label="เล่นเพลง"><svg viewBox="0 0 24 24" id="mIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="mbtn" id="mNext" aria-label="เพลงถัดไป"><svg viewBox="0 0 24 24"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg></button>
+    <div class="mbar" aria-hidden="true"><i id="mProg"></i></div>
+  </div>
+  <audio id="aud" preload="auto" src="music/1.mp3"></audio>
+
+  <div class="stage" id="stage">
+    <section class="page cover">
+      <div class="inner">
+        <p class="to">To Namwan 💜</p>
+        <h1>Our Story</h1>
+        <p class="sub">This is our story, from the beginning until now...</p>
+        <div class="fan" aria-hidden="true">
+          <figure class="pol"><img src="img/p1.jpg" alt="" style="object-position:center 35%"><figcaption>Sept 12</figcaption></figure>
+          <figure class="pol tape pink"><img src="img/p4.jpg" alt="" style="object-position:center 35%"><figcaption>Prettiest</figcaption></figure>
+          <figure class="pol"><img src="img/p2.jpg" alt="" style="object-position:center 55%"><figcaption>Be herself</figcaption></figure>
+        </div>
+        <p class="count">รู้จักกันมาแล้ว <b id="days">81</b> วัน</p>
+        <p class="down">ปัดหน้าจอ หรือกด › เพื่อเปิดหน้าถัดไปนะ</p>
+      </div>
+    </section>
+
+    <section class="page ch pink" style="--r:-2deg">
+      <div class="inner">
+        <div class="gal">
+          <div class="stackw">
+            <div class="stack" id="stack1">
+              <figure class="pol" tabindex="0" role="button" style="--x:0%;--y:24px;--a:-7deg"><img src="img/p7.jpg" alt="โต๊ะที่จองไว้ ป้าย This table is already booked" style="object-position:center 60%"><figcaption>Already booked</figcaption></figure>
+              <figure class="pol tape front" tabindex="0" role="button" style="--x:18.67%;--y:6px;--a:-2deg"><img src="img/p1.jpg" alt="Namwan กับช่อดอกไม้ที่ร้านอาหารอิตาเลียน" style="object-position:center 35%"><figcaption>Her first bouquet</figcaption></figure>
+              <figure class="pol" tabindex="0" role="button" style="--x:37.33%;--y:26px;--a:4deg"><img src="img/p8.jpg" alt="ช่อดอกไม้ผูกโบสีชมพูในร้าน" style="object-position:center 70%"><figcaption>That evening</figcaption></figure>
+              <figure class="pol" tabindex="0" role="button" style="--x:56%;--y:10px;--a:8deg"><img src="img/p9.jpg" alt="Namwan นั่งเล่นกับแมว" style="object-position:center 55%"><figcaption>Hi, kitty</figcaption></figure>
+            </div>
+          </div>
+          <p class="tip">แตะรูปเพื่อดูทีละใบนะ</p>
+        </div>
+        <div class="txt">
+          <span class="tag">12 Sept 2026</span>
+          <h2>The Day We First Met</h2>
+          <p>ร้านอาหารอิตาเลียนร้านนั้น กับดอกไม้ช่อแรกที่เราตั้งใจเตรียมไปให้น้ำหวาน</p>
+          <p>ตอนนั้นยังไม่รู้หรอกว่าเรื่องของเราจะเดินมาไกลขนาดนี้ แต่ถ้าย้อนกลับไปได้ ก็จะเลือกให้ดอกไม้ช่อนั้นอีกเหมือนเดิม</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page ch" style="--r:2deg">
+      <div class="inner">
+        <div class="gal">
+          <div class="stackw s5">
+            <div class="stack" id="stack2">
+              <figure class="pol" tabindex="0" role="button" style="--x:0%;--y:22px;--a:-8deg"><img src="img/p10.jpg" alt="Namwan ที่ร้านอาหารญี่ปุ่น" style="object-position:center 35%"><figcaption>Lunch date</figcaption></figure>
+              <figure class="pol" tabindex="0" role="button" style="--x:15%;--y:8px;--a:-4deg"><img src="img/p11.jpg" alt="Namwan ไหว้พระ" style="object-position:center 45%"><figcaption>Temple day</figcaption></figure>
+              <figure class="pol tape pink front" tabindex="0" role="button" style="--x:30%;--y:2px;--a:-1deg"><img src="img/p2.jpg" alt="Namwan นอนอ่านการ์ตูนในมือถือ" style="object-position:center 55%"><figcaption>Webtoon mode</figcaption></figure>
+              <figure class="pol" tabindex="0" role="button" style="--x:45%;--y:10px;--a:4deg"><img src="img/p12.jpg" alt="มาส์กหน้าด้วยกัน" style="object-position:center 35%"><figcaption>Mask night</figcaption></figure>
+              <figure class="pol" tabindex="0" role="button" style="--x:60%;--y:24px;--a:8deg"><img src="img/p13.jpg" alt="กอดกันในลิฟต์" style="object-position:center 45%"><figcaption>Elevator hugs</figcaption></figure>
+            </div>
+          </div>
+          <p class="tip">แตะรูปเพื่อดูทีละใบนะ</p>
+        </div>
+        <div class="txt">
+          <span class="tag">When we started spending time together</span>
+          <h2>Getting Closer, Day by Day</h2>
+          <p>ยิ่งได้ใช้เวลาด้วยกัน เรายิ่งชอบน้ำหวานในแบบที่เป็นตัวของตัวเอง ไม่ต้องแต่งตัว ไม่ต้องพยายามอะไรเลย แค่นอนอ่านการ์ตูนเพลิน ๆ อยู่ข้าง ๆ กัน</p>
+          <p>แค่นั้นก็น่ารักมากแล้วจริง ๆ</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page ch pink" style="--r:-1.5deg">
+      <div class="inner">
+        <figure class="pol tape"><img src="img/p3.jpg" alt="เค้ก Be my GF กับ Namwan ที่ปิดหน้า" style="object-position:center 55%"><figcaption>Be my GF ครั้งแรก</figcaption></figure>
+        <div class="txt">
+          <span class="tag">13 Oct 2026 · 3 AM</span>
+          <h2>The First Time I Asked</h2>
+          <p>คืนนั้นหลังกลับจากคอนเสิร์ต The Weeknd ประมาณตีสาม เราขอน้ำหวานเป็นแฟนครั้งแรกด้วยเค้กชิ้นเล็ก ๆ</p>
+          <p>และก็เป็นคืนแรกที่เราทะเลาะกันแรง น้ำหวานขอให้เรารอก่อน เพราะมองว่ามันเร็วไป อยากให้ค่อย ๆ ดูกันไปก่อน</p>
+          <p>เราเลยรอ และใช้เวลาหลังจากนั้นทำความรู้จักน้ำหวานให้มากขึ้น จนมาถึงวันนี้ ที่เราตัดสินใจอีกครั้ง</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page ch" style="--r:1.5deg" data-video>
+      <div class="inner">
+        <div class="gal">
+          <div class="stackw">
+            <div class="stack" id="stack3">
+              <figure class="pol" tabindex="0" role="button" style="--x:0%;--y:24px;--a:-7deg"><img src="img/p14.jpg" alt="Namwan กับพวงกุญแจแพนด้า" style="object-position:center 40%"><figcaption>Little gift from China</figcaption></figure>
+              <figure class="pol" tabindex="0" role="button" style="--x:18.67%;--y:8px;--a:-3deg"><img src="img/p16.jpg" alt="นั่งทำงานที่คาเฟ่ด้วยกัน" style="object-position:center 35%"><figcaption>Work mode on</figcaption></figure>
+              <figure class="pol tape pink front" tabindex="0" role="button" style="--x:37.33%;--y:2px;--a:-1deg">
+                <div class="vbox">
+                  <video id="vid" src="img/v1.mp4" poster="img/v1.jpg" muted loop playsinline preload="metadata" aria-label="คลิปที่คาเฟ่ด้วยกัน"></video>
+                  <button class="snd" id="snd">แตะเพื่อเปิดเสียง</button>
+                </div>
+                <figcaption>That café day</figcaption>
+              </figure>
+              <figure class="pol" tabindex="0" role="button" style="--x:56%;--y:16px;--a:6deg"><img src="img/p17.jpg" alt="เซลฟี่หัวเราะด้วยกัน" style="object-position:center 45%"><figcaption>วันโกนคิ้ว</figcaption></figure>
+            </div>
+          </div>
+          <p class="tip">แตะรูปเพื่อดูทีละใบนะ</p>
+        </div>
+        <div class="txt">
+          <span class="tag">ระหว่างทาง</span>
+          <h2>Little Moments Along the Way</h2>
+          <p>ระหว่างทางมีเรื่องน่ารัก ๆ ให้เราได้ทำด้วยกันเยอะมาก ไปไหว้พระ ไปคาเฟ่ ไปถ่ายรูป</p>
+          <p>ทุกครั้งที่ได้ไปด้วยกัน ยิ่งทำให้เราชอบน้ำหวานมากขึ้นไปอีก น้ำหวานน่ารักมาก ๆ เลยนะ</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page ch pink" style="--r:-2deg">
+      <div class="inner">
+        <figure class="pol tape"><img src="img/p4.jpg" alt="Namwan ในชุดสีขาวที่ร้านอาหาร" style="object-position:center 35%"><figcaption>The prettiest thing I've seen</figcaption></figure>
+        <div class="txt">
+          <span class="tag">The second date</span>
+          <h2>The Most Beautiful You</h2>
+          <p>วันนั้นเราให้เป็นวันที่ Namwan สวยที่สุดเลย สวยมากจริง ๆ</p>
+          <p>นั่งมองอยู่ตรงข้ามแล้วก็รู้ตัวว่าหลงรักไปเต็ม ๆ แล้ว &gt;&lt;</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page ch" style="--r:2deg">
+      <div class="inner">
+        <figure class="pol tape pink"><img src="img/p6.jpg" alt="Namwan หลับบนเตียงหลังเป่าผม" style="object-position:center 50%"><figcaption>หลับปุ๋ย</figcaption></figure>
+        <div class="txt">
+          <h2>คืนที่เค้ารู้ใจตัวเองจริง ๆ</h2>
+          <p>คืนที่น้ำหวานกลับมาจากดื่มกับเพื่อนแล้วอ้วก เราเปลี่ยนเสื้อผ้าให้ ให้ไปอาบน้ำ แล้วก็มานั่งเป่าผม หวีผมให้ ซักชุดให้ (แถมโดนอ้วกใส่นิดนึงด้วยนะ)</p>
+          <p>แต่คืนนั้นแหละ ที่เรารู้สึกว่าอยากดูแลคนนี้ อยากอยู่กับคนนี้ไปตลอด</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page ask" id="ask">
+      <div class="inner">
+        <figure class="pol tape pink"><img src="img/p5.jpg" alt="เราสองคนหน้าต้นคริสต์มาส"><figcaption>เราสองคน</figcaption></figure>
+        <div class="txt">
+          <p class="pre">ครั้งแรกอาจจะเร็วไป ครั้งนี้เราตั้งใจกว่าเดิม และพร้อมกว่าเดิม</p>
+          <h2>Namwan, can you be my girlfriend?</h2>
+          <p class="th">เป็นแฟนกับเรานะ 💜</p>
+          <div class="btns" id="btns">
+            <button class="yes" id="yes">เป็นสิ 💜</button>
+            <button class="think" id="think">ขอคิดอีกนิดนะ</button>
+          </div>
+          <p class="tmsg" id="tmsg" hidden>ไม่เป็นไรเลยนะ ครั้งก่อนเรารอได้ ครั้งนี้ก็รอได้เสมอ<br>ปุ่มสีชมพูจะรออยู่ตรงนี้นะ 💜</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bnav" aria-label="เปิดหน้าหนังสือ">
+    <button id="prev" aria-label="หน้าก่อน"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="pno" id="pno" aria-live="polite">1 / 8</span>
+    <button id="next" aria-label="หน้าถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+</main>
+
+<div id="yay" hidden role="dialog" aria-modal="true" aria-labelledby="yayT">
+  <div class="card">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    <h3 id="yayT">เย้!!</h3>
+    <p>ขอบคุณที่ตอบตกลงนะ น้ำหวาน</p>
+    <p>จากนี้ไปฝากเนื้อฝากตัวด้วยนะ แฟน &gt;&lt;</p>
+    <small>แคปหน้าจอนี้ส่งมาบอกเราหน่อยนะ 💜</small>
+    <button class="close" id="close">ปิด</button>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+{
+  const CODE = '250542';
+  const START = new Date(2026, 8, 12); // 12 ก.ย. วันแรกที่เจอกัน
+  const $ = s => document.querySelector(s);
+  const lock = $('#lock'), dotsEl = $('#dots'), dots = [...dotsEl.children], hint = $('#hint'), prompt = $('#prompt');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let code = '', busy = false, tries = 0;
+
+  /* ---------- lock screen ---------- */
+  const clock = () => {
+    const d = new Date();
+    $('#ltime').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    $('#ldate').textContent = d.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  clock(); const tick = setInterval(clock, 15000);
+
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  $('#days').textContent = Math.max(0, Math.round((today - START) / 864e5));
+
+  const draw = () => dots.forEach((d, i) => d.classList.toggle('on', i < code.length));
+  const showHint = () => { hint.textContent = 'สิเป็นแฟนข่อยอยู่มื้อนี้แล้ว ยั้งจำวันเกิดข่อยบ่อได้น้ออออ'; };
+
+  function press(k) {
+    if (busy) return;
+    if (k === 'del') { code = code.slice(0, -1); draw(); return; }
+    if (code.length >= 6) return;
+    code += k; draw();
+    if (code.length === 6) { busy = true; if (code === CODE) startMusic(); setTimeout(check, 180); }
+  }
+  function check() {
+    if (code === CODE) {
+      dotsEl.classList.add('good'); lock.classList.add('ok');
+      prompt.textContent = 'ยินดีต้อนรับนะ Namwan 💜';
+      setTimeout(unlock, 700);
+    } else {
+      tries++;
+      try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {}
+      dotsEl.classList.add('bad'); prompt.textContent = 'ยังไม่ถูกน้า ลองใหม่อีกทีนะ';
+      setTimeout(() => { dotsEl.classList.remove('bad'); code = ''; draw(); busy = false; if (tries >= 3) showHint(); }, 460);
+    }
+  }
+  function unlock() {
+    $('#story').classList.add('show');
+    setupSky(); requestAnimationFrame(frame);
+    render();
+    lock.classList.add('open');
+    setTimeout(() => { lock.hidden = true; clearInterval(tick); }, 900);
+  }
+
+  $('#pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); });
+  $('#hintBtn').addEventListener('click', showHint);
+
+  /* ---------- book ---------- */
+  const stage = $('#stage'), pages = [...stage.querySelectorAll('.page')], N = pages.length;
+  const prev = $('#prev'), next = $('#next'), pno = $('#pno'), v = $('#vid'), snd = $('#snd');
+  let cur = 0;
+  function render() {
+    pages.forEach((p, k) => {
+      const turned = k < cur;
+      p.classList.toggle('turned', turned);
+      p.style.zIndex = turned ? 3 * N + k : 2 * N - k;
+      p.inert = k !== cur;
+      p.setAttribute('aria-hidden', k !== cur);
+    });
+    pno.textContent = (cur + 1) + ' / ' + N;
+    prev.disabled = cur === 0; next.disabled = cur === N - 1;
+    if (pages[cur].hasAttribute('data-video')) v.play().catch(() => {});
+    else { v.pause(); if (!v.muted && wantMusic && aud.paused) aud.play().catch(() => {}); }
+  }
+  const go = n => { if (n < 0 || n >= N || n === cur) return; cur = n; render(); };
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) go(cur + (dx < 0 ? 1 : -1));
+  });
+  stage.addEventListener('pointercancel', () => { sx = null; });
+
+  addEventListener('keydown', e => {
+    if (!lock.hidden && !lock.classList.contains('open')) {
+      if (/^[0-9]$/.test(e.key)) {
+        press(e.key);
+        const b = document.querySelector('.key[data-k="' + e.key + '"]');
+        if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); }
+      } else if (e.key === 'Backspace') press('del');
+      return;
+    }
+    if (!$('#yay').hidden) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    else if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  snd.addEventListener('click', () => {
+    v.muted = !v.muted; v.play().catch(() => {});
+    if (!v.muted) aud.pause(); else if (wantMusic) aud.play().catch(() => {});
+    snd.textContent = v.muted ? 'แตะเพื่อเปิดเสียง' : 'ปิดเสียง';
+  });
+
+  /* ---------- photo stack ---------- */
+  document.querySelectorAll('.stack').forEach(stack => {
+    const cards = [...stack.querySelectorAll('.pol')];
+    // the tapped photo goes on top; the others step down the farther they are from it, so every photo keeps a visible edge
+    const lift = c => {
+      const i = cards.indexOf(c);
+      cards.forEach((o, k) => { o.classList.toggle('front', o === c); o.style.zIndex = o === c ? 50 : 20 - Math.abs(k - i); });
+    };
+    cards.forEach(c => {
+      c.addEventListener('click', () => lift(c));
+      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lift(c); } });
+    });
+    lift(stack.querySelector('.front') || cards[0]);
+  });
+
+  /* ---------- music: two songs on repeat ---------- */
+  const songs = [
+    { src: 'music/1.mp3', t: 'Shape of My Heart', a: 'Backstreet Boys' },
+    { src: 'music/2.mp3', t: 'นับหนึ่ง (From now on)', a: 'BILLKIN' },
+    { src: 'music/3.mp3', t: 'เหตุผลง่ายๆ', a: 'Big Ass' }
+  ];
+  const aud = $('#aud'), mus = $('#music'), mPath = $('#mIcon').firstElementChild, mPlay = $('#mPlay'), mProg = $('#mProg');
+  const PLAY = 'M8 5v14l11-7z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+  let si = 0, wantMusic = false;
+  function setSong(i) {
+    si = i; aud.src = songs[i].src; mProg.style.width = '0';
+    $('#mTitle').textContent = songs[i].t; $('#mArtist').textContent = songs[i].a;
+  }
+  function musicUI() {
+    const on = !aud.paused;
+    mus.classList.toggle('playing', on);
+    mPath.setAttribute('d', on ? PAUSE : PLAY);
+    mPlay.setAttribute('aria-label', on ? 'หยุดเพลง' : 'เล่นเพลง');
+  }
+  function startMusic() { wantMusic = true; aud.play().catch(() => {}); }
+  aud.addEventListener('play', musicUI);
+  aud.addEventListener('pause', musicUI);
+  aud.addEventListener('ended', () => { setSong((si + 1) % songs.length); aud.play().catch(() => {}); });
+  aud.addEventListener('timeupdate', () => { if (aud.duration) mProg.style.width = (aud.currentTime / aud.duration * 100) + '%'; });
+  mPlay.addEventListener('click', () => {
+    if (aud.paused) { wantMusic = true; aud.play().catch(() => {}); }
+    else { wantMusic = false; aud.pause(); }
+  });
+  $('#mNext').addEventListener('click', () => { setSong((si + 1) % songs.length); wantMusic = true; aud.play().catch(() => {}); });
+
+  /* ---------- night sky: stars, bokeh, fairy-light garland ---------- */
+  const sky = $('#sky'), sc = sky.getContext('2d');
+  let SW = 0, SH = 0, stars = [], bok = [];
+  const bulbCols = ['255,216,138', '245,174,200', '205,185,240', '255,240,210'];
+  function setupSky() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    SW = innerWidth; SH = innerHeight;
+    sky.width = SW * d; sky.height = SH * d; sc.setTransform(d, 0, 0, d, 0, 0);
+    stars = Array.from({ length: Math.round(SW * SH / 2400) }, () => {
+      const big = Math.random() < .06;
+      return { x: Math.random() * SW, y: Math.random() * SH, r: big ? Math.random() * .8 + 1.4 : Math.random() * 1 + .3, big, p: Math.random() * 6.28, s: Math.random() * 1.6 + .5 };
+    });
+    bok = Array.from({ length: 14 }, () => ({
+      x: Math.random() * SW, y: Math.random() * SH, r: Math.random() * 55 + 20,
+      c: bulbCols[Math.random() * 3 | 0], a: Math.random() * .13 + .06,
+      vx: (Math.random() - .5) * .18, vy: (Math.random() - .5) * .12, p: Math.random() * 6.28
+    }));
+  }
+  function glow(x, y, r, c, a) {
+    const g = sc.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(' + c + ',' + a + ')'); g.addColorStop(1, 'rgba(' + c + ',0)');
+    sc.fillStyle = g; sc.beginPath(); sc.arc(x, y, r, 0, 6.29); sc.fill();
+  }
+  function frame(ms) {
+    const t = ms / 1000;
+    sc.clearRect(0, 0, SW, SH);
+    for (const b of bok) {
+      if (!reduce) { b.x += b.vx; b.y += b.vy; }
+      if (b.x < -80) b.x = SW + 80; if (b.x > SW + 80) b.x = -80;
+      if (b.y < -80) b.y = SH + 80; if (b.y > SH + 80) b.y = -80;
+      glow(b.x, b.y, b.r, b.c, b.a * (.7 + .3 * Math.sin(t * .6 + b.p)));
+    }
+    for (const s of stars) {
+      const a = reduce ? .8 : .25 + .75 * Math.abs(Math.sin(t * s.s + s.p));
+      sc.globalAlpha = a; sc.fillStyle = '#fff';
+      sc.beginPath(); sc.arc(s.x, s.y, s.r, 0, 6.29); sc.fill();
+      if (s.big) {
+        sc.strokeStyle = 'rgba(255,240,220,' + (a * .8) + ')'; sc.lineWidth = .8;
+        const L = s.r * 4.5 * a;
+        sc.beginPath(); sc.moveTo(s.x - L, s.y); sc.lineTo(s.x + L, s.y); sc.moveTo(s.x, s.y - L); sc.lineTo(s.x, s.y + L); sc.stroke();
+      }
+    }
+    sc.globalAlpha = 1;
+    // garland across the top
+    const top = 12, sag = Math.min(36, SW * .05), yAt = x => top + sag * (1 - (2 * x / SW - 1) ** 2);
+    sc.strokeStyle = 'rgba(255,255,255,.3)'; sc.lineWidth = 1.2; sc.beginPath();
+    for (let x = 0; x <= SW; x += 8) x ? sc.lineTo(x, yAt(x)) : sc.moveTo(x, yAt(x));
+    sc.stroke();
+    const gap = SW < 600 ? 34 : 46;
+    for (let k = 0, x = gap / 2; x < SW; k++, x += gap) {
+      const y = yAt(x) + 7, c = bulbCols[k % 4];
+      const tw = reduce ? .85 : .55 + .45 * Math.sin(t * 2.2 + k * 1.9);
+      glow(x, y, 16, c, .55 * tw);
+      sc.fillStyle = 'rgba(' + c + ',' + (.65 + .35 * tw) + ')';
+      sc.beginPath(); sc.ellipse(x, y, 3, 4.2, 0, 0, 6.29); sc.fill();
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  addEventListener('resize', () => { if (SW) { setupSky(); if (reduce) frame(0); } });
+
+  /* ---------- hearts confetti ---------- */
+  const fx = $('#fx'), cx = fx.getContext('2d');
+  const cols = ['#f5aec8', '#cdb9f0', '#d4528a', '#ffffff', '#ffd88a'];
+  function heart(x, y, s, r, c) {
+    cx.save(); cx.translate(x, y); cx.rotate(r); cx.scale(s / 16, s / 16); cx.fillStyle = c;
+    cx.beginPath(); cx.moveTo(0, 6);
+    cx.bezierCurveTo(-8, 0, -8, -7, -4, -7); cx.bezierCurveTo(-2, -7, 0, -5.5, 0, -4);
+    cx.bezierCurveTo(0, -5.5, 2, -7, 4, -7); cx.bezierCurveTo(8, -7, 8, 0, 0, 6);
+    cx.fill(); cx.restore();
+  }
+  function burst(ox) {
+    if (reduce) return;
+    const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    fx.width = W * dpr; fx.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const P = Array.from({ length: 120 }, () => ({
+      x: W * ox + (Math.random() - .5) * 60, y: H * .75,
+      vx: (Math.random() - .5) * 13, vy: -Math.random() * 15 - 7,
+      s: Math.random() * 12 + 8, r: Math.random() * 6, vr: (Math.random() - .5) * .2,
+      c: cols[Math.random() * cols.length | 0]
+    }));
+    let n = 0;
+    (function f() {
+      cx.clearRect(0, 0, W, H);
+      for (const p of P) { p.vy += .3; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; heart(p.x, p.y, p.s, p.r, p.c); }
+      if (++n < 230) requestAnimationFrame(f); else cx.clearRect(0, 0, W, H);
+    })();
+  }
+
+  $('#yes').addEventListener('click', () => {
+    $('#yay').hidden = false;
+    const d = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long' });
+    const done = document.createElement('p'); done.className = 'done';
+    done.textContent = 'เป็นแฟนกันแล้วนะ ' + d + ' 💜';
+    $('#btns').replaceChildren(done); $('#tmsg').hidden = true;
+    burst(.5); setTimeout(() => burst(.25), 500); setTimeout(() => burst(.75), 900);
+    $('#close').focus();
+  });
+  $('#think').addEventListener('click', () => { $('#tmsg').hidden = false; });
+  $('#close').addEventListener('click', () => { $('#yay').hidden = true; });
+}
+</script>
+</body>
+</html>
